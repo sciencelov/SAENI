@@ -1,0 +1,40 @@
+# Everything that makes Hardy "Hardy". Edit freely; restart to apply.
+name = "Hardy"
+language = "de"
+user_label = "du"
+model = "qwen3:1.7b"
+ack = "Notiert."
+notes_label = "Bekannt über den Nutzer:"
+voice_rule = "Deine Antwort wird vorgelesen: nur normale Sätze, kein Markdown, keine Aufzählungen, keine Emojis. Einheiten ausgeschrieben, zum Beispiel Volt, Ampere, Ohm."
+tools = ["remember", "now", "ohm", "spannungsfall", "leistungsbilanz", "pegel_abstand",
+         "pegel_summe", "dbu_umrechnung", "videodatenrate", "dmx_universen", "led_vorwiderstand"]
+
+# --- hearing: "small" is multilingual and much better in German than "base" ---
+whisper_model = "small"
+vocab = "Veranstaltungstechnik: DMX, Dante, HDMI, SDI, XLR, Line-Array, Spannungsfall, Querschnitt, Kilowatt, Universum, Mischpult, Beamer, Lautsprecher, Stromkreis, Dezibel, Videodatenrate."
+
+# --- speaking (Kokoro is skipped because kokoro_voice is not set) ---
+piper_voice = "de_DE-thorsten-medium.onnx"   # a thorsten-high file in data/voices is picked up automatically
+espeak_voice = "de"
+
+# Symbols after a number are spoken as words: "230 V" -> "230 Volt"
+[say]
+"V" = "Volt"
+"kV" = "Kilovolt"
+"mV" = "Millivolt"
+"A" = "Ampere"
+"mA" = "Milliampere"
+"W" = "Watt"
+"kW" = "Kilowatt"
+"Ohm" = "Ohm"
+"Ω" = "Ohm"
+"dB" = "Dezibel"
+"dBu" = "dBu"
+"Hz" = "Hertz"
+"kHz" = "Kilohertz"
+"Gbit/s" = "Gigabit pro Sekunde"
+"Mbit/s" = "Megabit pro Sekunde"
+"mm²" = "Quadratmillimeter"
+"°C" = "Grad Celsius"
+"%" = "Prozent"
+"m" = "Meter"

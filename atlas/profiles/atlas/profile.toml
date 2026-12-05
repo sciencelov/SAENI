@@ -1,0 +1,25 @@
+# Everything that makes Atlas "Atlas". Edit freely; restart to apply.
+name = "Atlas"
+language = "en"            # language for speech recognition and the voice rules
+user_label = "you"         # prompt label in the terminal
+model = "qwen3:1.7b"       # the Ollama model (the "brain")
+ack = "Noted."             # reply when "remember that ..." is saved
+notes_label = "Known about the user:"
+voice_rule = "Your reply will be spoken aloud: plain sentences only, no markdown, no LaTeX, no emoji, no lists."
+tools = ["remember", "now", "curvature"]
+
+# --- hearing: Whisper. "small.en" is a good accuracy/speed trade; use "base.en" if too slow ---
+whisper_model = "small.en"
+# Words the recogniser should expect. Used as a hint AND to auto-correct near-misses
+# (e.g. "Christophel" -> "Christoffel"). Add the terms you use most.
+vocab = "Differential geometry: Christoffel symbols, Riemann tensor, Ricci curvature, scalar curvature, manifold, geodesic, metric tensor, Schwarzschild, hyperbolic plane, persistent homology, Betti numbers, symplectic, Atlas."
+
+# --- speaking: first available engine wins: Kokoro > Piper > espeak-ng ---
+kokoro_voice = "bm_george"   # needs the Kokoro files, see README; British male
+kokoro_lang = "en-gb"
+piper_voice = "en_GB-alan-medium.onnx"
+espeak_voice = "en-gb"
+
+# Symbols after a number are spoken as words: "50 %" -> "50 percent"
+[say]
+"%" = "percent"

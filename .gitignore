@@ -31,3 +31,5 @@ Thumbs.db
 # Generated audio
 *.wav
 *.mp3
+# Local data and model files
+atlas/data/

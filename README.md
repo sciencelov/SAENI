@@ -5,7 +5,7 @@ machine through [Ollama](https://ollama.com), lets the model call exact tools (m
 notes), and supports optional push-to-talk voice. No API keys, no accounts.
 
 > **Status:** experimental, version 0.5. Developed and tested on Debian 13 with an old dual-core
-> laptop (8 GB RAM, no GPU). Other systems are untested.
+> intel CPU, 8 GB RAM, no dedicated GPU. Other systems are untested.
 
 ## Why this exists
 

@@ -9,7 +9,7 @@ notes), and supports optional push-to-talk voice. No API keys, no accounts.
 
 ## Why this exists
 
-- **Local and owned.** After the one-time downloads, nothing leaves your machine.
+- **Local and owned.** After the one-time downloads. Designed to run entirely locally; no API keys or accounts required.
 - **Built for weak hardware.** A 1-2B parameter model cannot do reliable maths or unit
   conversions in its head, so Atlas does not ask it to: the model decides *which tool* to call,
   and deterministic Python code (SymPy, plain formulas) does the work.

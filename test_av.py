@@ -46,7 +46,7 @@ def test_profiles_gate_tools():
     config.load("hardy")
     assert registry.run("curvature", {"coords": ["x"], "metric": [["1"]]}).startswith("error")
     assert config.LANGUAGE == "de"
-    config.load("atlas")
+    config.load("saeni")
     assert config.LANGUAGE == "en" and "ohm" not in registry.enabled()
     assert "curvature" in registry.enabled()
 
@@ -55,5 +55,5 @@ if __name__ == "__main__":
     for n, f in list(globals().items()):
         if n.startswith("test_"):
             f()
-    config.load("atlas")
+    config.load("saeni")
     print("av ok")

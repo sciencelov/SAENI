@@ -1,4 +1,4 @@
-"""Atlas's maths toolbox. The actual computation lives in geometry.py."""
+"""SAENI's maths toolbox. The actual computation lives in geometry.py."""
 import geometry
 from registry import tool
 

@@ -1,134 +1,56 @@
-# Atlas
+# SAENI v0.5 - local agents with a voice (profiles: SAENI, Hardy)
 
-A small, readable, local-first AI assistant in Python. It runs a language model on your own
-machine through [Ollama](https://ollama.com), lets the model call exact tools (maths, calculators,
-notes), and supports optional push-to-talk voice. No API keys, no accounts.
+    python -m venv .venv && source .venv/bin/activate
+    pip install -r requirements.txt
+    pip install -r requirements-voice.txt     # only if you want voice
+    python main.py                 # SAENI (English, maths/physics)
+    python main.py hardy --voice   # Hardy (Deutsch, Elektronik/AV), with voice
 
-> **Status:** experimental, version 0.5. Developed and tested on Debian 13 with an old dual-core
-> intel CPU, 8 GB RAM, no dedicated GPU. Other systems are untested.
+Needs Ollama with the model named in profile.toml (ollama pull qwen3:1.7b).
+Tests (no model, mic or speaker needed): python test_geometry.py; test_loop.py; test_speech.py; test_voice.py; test_av.py
 
-## Why this exists
+## Profiles = the personality of an agent
+profiles/<name>/profile.toml   language, model, hearing, voice, tools, vocabulary, unit words ([say])
+profiles/<name>/persona.md     who it is and how it talks
+profiles/<name>/memory.md      what it remembers
+New agent = copy a profile folder, edit those files.
 
-- **Local and owned.** Designed to run entirely locally; no API keys or accounts required.
-- **Built for weak hardware.** A 1-2B parameter model cannot do reliable maths or unit
-  conversions in its head, so Atlas does not ask it to: the model decides *which tool* to call,
-  and deterministic Python code (SymPy, plain formulas) does the work.
-- **Small enough to read.** About 1,000 lines, standard library plus SymPy for text mode, no agent
-  framework. Every file starts with a docstring that explains its job, so it doubles as a
-  learning project.
+## If it MISHEARS you (speech recognition)
+1. Test your microphone:  python listen.py   (shows devices, volume, and what Whisper heard)
+   - "too quiet": raise input gain in the system sound settings, speak closer (a headset beats a laptop mic)
+2. Bigger model: whisper_model in profile.toml. base < small < medium. "small" is the sweet spot here;
+   use "base"/"base.en" only if it is too slow. German needs the multilingual names (no ".en").
+3. vocab in profile.toml: the words you use often. They are given to Whisper as a hint and also
+   used to auto-correct near-misses. Add your own terms.
+4. WHISPER_BEAM in config.py: 5 is accurate, 1 is fastest.
+5. Quiet room, one speaker, wait a beat after the prompt before talking. The terminal shows
+   "you said > ..." so you can see exactly what was understood.
 
-## What it can do
+## If the VOICE sounds like a robot
+The robot is espeak-ng, the always-works fallback. At start-up SAENI prints "[voice] engines in
+order: ..." - if the list starts with espeak-ng, no better voice is installed yet.
+- Piper (neural, light, many languages), in the venv:
+      pip install piper-tts
+      cd data/voices
+      # English British male:
+      curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alan/medium/en_GB-alan-medium.onnx
+      curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alan/medium/en_GB-alan-medium.onnx.json
+      # German (medium; or "high" = larger model, same URL pattern with .../thorsten/high/de_DE-thorsten-high.*):
+      curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx
+      curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx.json
+  A voice file of the right language in data/voices is picked up automatically.
+- Kokoro (most natural, English; heavier): pip install kokoro-onnx, then download kokoro-v1.0.onnx and
+  voices-v1.0.bin into data/voices (links in the kokoro-onnx project README). May be too slow on an old CPU;
+  if so SAENI falls back to Piper by itself.
+- Units are spoken as words ("230 V" -> "230 Volt") via [say] in profile.toml.
 
-| Profile | Language | Focus | Example tools |
-|---|---|---|---|
-| **Atlas** | English | Maths and physics | symbolic curvature (Christoffel, Riemann, Ricci, scalar) via SymPy |
-| **Hardy** | German | Electronics and AV/event technology | Ohm's law, voltage drop, power budget, sound level, video data rate, DMX universes |
+## Voice and mic setup (one time, as root)
+    apt install libportaudio2 espeak-ng
 
-Both keep their own persistent notes and persona, and can be used without any model through
-slash commands:
+## Without a model (always works)
+    /tools     /tool ohm u=230 r=460     /tool spannungsfall laenge_m=50 strom_a=16 querschnitt_mm2=2.5
+    /curv theta,phi ; 1,0 ; 0,sin(theta)**2     (use a dot as decimal separator)
 
-```
-you > /curv theta,phi ; 1,0 ; 0,sin(theta)**2
-...
-Scalar curvature: 2
-
-du > /tool ohm u=230 r=460
-U = 230 V, I = 0,5 A, R = 460 Ohm, P = 115 W
-```
-
-Optional voice: push-to-talk with local speech recognition (faster-whisper) and a local voice
-(Piper, Kokoro or espeak-ng). See [atlas/README.md](atlas/README.md) for setup and troubleshooting.
-
-## Quick start (Linux)
-
-1. Install Ollama from <https://ollama.com> and download a model:
-
-   ```
-   ollama pull qwen3:1.7b
-   ```
-
-2. Get the code and install the dependencies in a virtual environment:
-
-   ```
-   git clone https://github.com/sciencelov/ATLAS.git
-   cd ATLAS/atlas
-   python3 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
-   ```
-
-3. Start an assistant:
-
-   ```
-   python main.py          # Atlas
-   python main.py hardy    # Hardy
-   ```
-
-Type `/help` for the commands. Add `--voice` after installing `requirements-voice.txt`.
-
-## Extending it
-
-A tool is a plain function with a decorator; the decorator builds the description the model sees.
-
-```python
-from registry import tool
-
-@tool("Convert degrees Celsius to Kelvin.", {"celsius": {"type": "number"}})
-def to_kelvin(celsius):
-    return f"{celsius + 273.15} K"
-```
-
-Register it in a profile (`tools = [..., "to_kelvin"]` in `profiles/<name>/profile.toml`) and it is
-available. A new assistant is a copy of a profile folder: `profile.toml`, `persona.md`, and its
-own memory.
-
-## Project layout
-
-```
-atlas/
-  main.py            entry point
-  agent.py           the loop: model -> tool calls -> model
-  llm.py             the only file that talks to a model (Ollama over HTTP)
-  registry.py        @tool decorator and tool execution
-  tools_*.py         tools (core, geometry, AV/electronics)
-  commands.py        slash commands that work without a model
-  listen.py          microphone -> text (voice mode)
-  speech.py          text -> voice (voice mode)
-  config.py          settings and profile loading
-  profiles/<name>/   profile.toml, persona.md, memory.md
-```
-
-## Tests
-
-The tests need no model, microphone or speaker (a fake model server is used):
-
-```
-python test_geometry.py && python test_loop.py && python test_speech.py && python test_voice.py && python test_av.py
-```
-
-## Limitations
-
-- Small local models make mistakes, especially in German and with several tools to choose from.
-  Exact answers come from the tools, not from the model.
-- Voice is early-stage: recognition and voice quality depend heavily on microphone, model size and CPU.
-- The calculators give orientation values, not a design. For mains-voltage work follow the
-  applicable standards and use a qualified electrician.
-- Tools act on your machine. Keep anything that writes files or sends data behind a confirmation
-  (`confirm=True` in `@tool`), and be wary of text from the web or documents telling the model what to do.
-
-## Roadmap
-
-- [ ] Search your own notes and PDFs (full-text index)
-- [ ] Geodesics, Einstein tensor, differential forms, persistent homology
-- [ ] Manuals search for Hardy
-- [ ] Wake word and hands-free mode
-
-## License
-
-MIT, see [LICENSE](LICENSE).
-
-## Acknowledgements
-
-[Ollama](https://ollama.com), [SymPy](https://www.sympy.org), [faster-whisper](https://github.com/SYSTRAN/faster-whisper),
-[Piper](https://github.com/rhasspy/piper) and [Kokoro](https://github.com/hexgrad/kokoro) for speech, and the
-open-weight models that make local assistants possible.
+## Code map (every file starts with a docstring explaining its job)
+main.py -> agent.py (loop) -> llm.py (Ollama) | registry.py + tools_*.py (tools) | commands.py
+listen.py (mic -> text) | speech.py (text -> voice) | config.py (profiles) | geometry.py | memory.py | persona.py

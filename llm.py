@@ -11,7 +11,7 @@ import config
 
 
 class LLMUnavailable(Exception):
-    """The model server cannot be reached or reported an error (Atlas keeps running, commands still work)."""
+    """The model server cannot be reached or reported an error (SAENI keeps running, commands still work)."""
 
 
 def chat(messages, tools=None, on_token=None):

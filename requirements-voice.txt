@@ -1,4 +1,4 @@
-sympy
+-r requirements.txt
 numpy
 sounddevice
 faster-whisper

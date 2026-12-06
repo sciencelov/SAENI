@@ -33,12 +33,12 @@ def test_units_spoken_as_words_german():
     for expected in ["230 Volt", "16 Ampere", "11,43 Prozent", "Gigabit pro Sekunde",
                      "20 Grad Celsius", "50 Meter", "VDE", "5 Watt"]:
         assert expected in out, (expected, out)
-    config.load("atlas")
+    config.load("saeni")
 
 
 def test_vocab_correction():
     """Near-misses of profile vocabulary are fixed; ordinary words are not touched."""
-    config.load("atlas")
+    config.load("saeni")
     assert listen.correct("the Christophel symbols of the Rieman tensor") == \
         "the Christoffel symbols of the Riemann tensor"
     assert listen.correct("hello there my friend") == "hello there my friend"
@@ -54,7 +54,7 @@ def test_piper_voice_discovery(tmp_path):
     (tmp_path / "de_DE-thorsten-high.onnx").write_text("x")
     assert speech._find_piper_voice().name == "de_DE-thorsten-high.onnx"
     config.VOICES = old
-    config.load("atlas")
+    config.load("saeni")
 
 
 if __name__ == "__main__":

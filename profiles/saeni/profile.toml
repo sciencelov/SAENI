@@ -1,5 +1,5 @@
-# Everything that makes Atlas "Atlas". Edit freely; restart to apply.
-name = "Atlas"
+# Everything that makes SAENI "SAENI". Edit freely; restart to apply.
+name = "Saeni"
 language = "en"            # language for speech recognition and the voice rules
 user_label = "you"         # prompt label in the terminal
 model = "qwen3:1.7b"       # the Ollama model (the "brain")
@@ -12,7 +12,7 @@ tools = ["remember", "now", "curvature"]
 whisper_model = "small.en"
 # Words the recogniser should expect. Used as a hint AND to auto-correct near-misses
 # (e.g. "Christophel" -> "Christoffel"). Add the terms you use most.
-vocab = "Differential geometry: Christoffel symbols, Riemann tensor, Ricci curvature, scalar curvature, manifold, geodesic, metric tensor, Schwarzschild, hyperbolic plane, persistent homology, Betti numbers, symplectic, Atlas."
+vocab = "Differential geometry: Christoffel symbols, Riemann tensor, Ricci curvature, scalar curvature, manifold, geodesic, metric tensor, Schwarzschild, hyperbolic plane, persistent homology, Betti numbers, symplectic, Saeni."
 
 # --- speaking: first available engine wins: Kokoro > Piper > espeak-ng ---
 kokoro_voice = "bm_george"   # needs the Kokoro files, see README; British male

@@ -3,7 +3,7 @@
 Two layers:
   1. Global defaults in this file (model server address, context size, ...).
   2. Per-agent settings in profiles/<name>/profile.toml, loaded by `load()`.
-     A profile overrides the defaults below, so Atlas and Hardy share one code base.
+     A profile overrides the defaults below, so SAENI and Hardy share one code base.
 
 Other modules read values as `config.NAME`, `config.MODEL`, ... Because `load()` rewrites
 these module-level variables, call it BEFORE importing modules that read them at import time
@@ -38,7 +38,7 @@ KOKORO_VOICES = VOICES / "voices-v1.0.bin"
 
 # ---------- per-profile defaults (profile.toml overrides these) ----------
 _DEFAULTS = dict(
-    NAME="Atlas", LANGUAGE="en", USER_LABEL="you", MODEL="qwen3:1.7b",
+    NAME="Saeni", LANGUAGE="en", USER_LABEL="you", MODEL="qwen3:1.7b",
     WHISPER_MODEL="small.en", VOCAB="",
     PIPER_VOICE=VOICES / "en_GB-alan-medium.onnx", ESPEAK_VOICE="en-gb",
     KOKORO_VOICE=None, KOKORO_LANG="en-gb",
@@ -53,7 +53,7 @@ def available():
     return sorted(p.name for p in PROFILES.iterdir() if (p / "profile.toml").exists())
 
 
-def load(profile="atlas"):
+def load(profile="saeni"):
     """Activate a profile: reset to defaults, then apply profiles/<profile>/profile.toml.
 
     Also sets PERSONA_FILE / MEMORY_FILE (so every agent keeps its own memory) and
@@ -75,4 +75,4 @@ def load(profile="atlas"):
     )
 
 
-load("atlas")
+load("saeni")

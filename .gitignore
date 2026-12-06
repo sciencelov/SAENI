@@ -1,4 +1,4 @@
-
+```gitignore
 # Python
 __pycache__/
 *.py[cod]
@@ -9,6 +9,7 @@ __pycache__/
 venv/
 .venv/
 env/
+venvs/
 
 # Secrets
 .env
@@ -31,5 +32,14 @@ Thumbs.db
 # Generated audio
 *.wav
 *.mp3
-# Local data and model files
-atlas/data/
+*.flac
+
+# Personal data
+profiles/*/memory.md
+
+# Local voice models
+data/voices/*.onnx
+data/voices/*.onnx.json
+data/voices/*.bin
+```
+
